@@ -106,6 +106,9 @@ export class KeystrokeRecorder {
   public handleKeyDown(event: KeyboardEvent): {
     action: 'continue' | 'error' | 'ignored';
     reason?: string;
+    errorCode?: 'backspace' | 'enter' | 'mismatch';
+    expectedChar?: string;
+    actualChar?: string;
   } {
     // 1. Filtrar eventos repetidos por autorepeat del teclado al mantener presionado
     if (event.repeat) {
@@ -124,6 +127,7 @@ export class KeystrokeRecorder {
       this.reset();
       return {
         action: 'error',
+        errorCode: 'backspace',
         reason: 'No se permite borrar. Escribe la frase de forma continua.',
       };
     }
@@ -133,6 +137,7 @@ export class KeystrokeRecorder {
       this.reset();
       return {
         action: 'error',
+        errorCode: 'enter',
         reason: 'No es necesario presionar Enter. La captura se completa sola.',
       };
     }
@@ -151,6 +156,9 @@ export class KeystrokeRecorder {
       this.reset();
       return {
         action: 'error',
+        errorCode: 'mismatch',
+        expectedChar,
+        actualChar: key,
         reason: `Tecla incorrecta. Se esperaba "${expectedChar === ' ' ? 'espacio' : expectedChar}" pero pulsaste "${key}".`,
       };
     }
